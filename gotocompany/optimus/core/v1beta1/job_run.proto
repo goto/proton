@@ -633,6 +633,11 @@ message IdentifySLABreachRootCauseRequest {
   // How far from reference_time to look for the targets' next/previous runs.
   int32 scheduled_range_in_hours = 6;
   DamperFactor damper_factor = 7;
+  // Early breach (response lead time) rule. A running job that is late against its baseline
+  // is flagged early once now is within response_lead_time_minutes of its inferred SLA,
+  // giving responders that much spare time before the deadline.
+  // 0 (default) disables the rule: a running job is flagged only once now passes its inferred SLA.
+  int32 response_lead_time_minutes = 8;
 }
 
 message IdentifySLABreachRootCauseResponse {
