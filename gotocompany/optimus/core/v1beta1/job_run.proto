@@ -618,6 +618,15 @@ enum RootCauseStatus {
   ROOT_CAUSE_STATUS_RESOLVED = 2;
 }
 
+enum RootCauseDelayScope {
+  ROOT_CAUSE_DELAY_SCOPE_UNSPECIFIED = 0;
+  // The delay comes from the single job named by RootCause.project_name/job_name.
+  ROOT_CAUSE_DELAY_SCOPE_JOB = 1;
+  // The delay is the summed induced delay of the project's jobs on the wait chain;
+  // RootCause.project_name/job_name is the project's representative (max-delay) job.
+  ROOT_CAUSE_DELAY_SCOPE_PROJECT = 2;
+}
+
 message IdentifySLABreachRootCauseRequest {
   // Projects whose jobs are evaluated as potential SLA breach targets.
   repeated string project_names = 1;
@@ -661,6 +670,26 @@ message RootCauseReasonDetail {
   repeated string blocked_on_sensors = 4;
   // The third-party type behind a THIRD_PARTY_DELAY, e.g. "dex".
   string source_type = 5;
+  // How to read induced_delay; set for RUNTIME_DELAY only.
+  RootCauseDelayScope delay_scope = 6;
+  // Inferred-SLA breach sources behind this detection, earliest breach first:
+  // breach_sources[0] is the source that breached its inferred SLA first and
+  // triggered the detection.
+  repeated InferredSLABreachSource breach_sources = 7;
+}
+
+message InferredSLABreachSource {
+  string project_name = 1;
+  string job_name = 2;
+  google.protobuf.Timestamp scheduled_at = 3;
+  // Hops from the impacted target (0 = the target itself).
+  int32 relative_level = 4;
+  // RUNNING_LATE | NOT_STARTED
+  string status = 5;
+  google.protobuf.Duration estimated_duration = 6;
+  // When this source crossed its limit: its inferred SLA for RUNNING_LATE, its
+  // latest safe start for NOT_STARTED. breach_sources is ordered by this value.
+  google.protobuf.Timestamp breached_at = 7;
 }
 
 message ImpactedJob {
