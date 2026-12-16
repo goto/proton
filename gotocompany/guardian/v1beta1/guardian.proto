@@ -1427,7 +1427,8 @@ message ProviderConfig {
     message StaticResource {
       string urn = 1;
       string name = 2;
-      google.protobuf.Struct details = 3;
+      reserved 3;
+      reserved "details";
     }
     string type = 1;
     PolicyConfig policy = 2;
