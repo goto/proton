@@ -1424,10 +1424,16 @@ message ProviderConfig {
   AppealConfig appeal = 5;
 
   message ResourceConfig {
+    message StaticResource {
+      string urn = 1;
+      string name = 2;
+      google.protobuf.Struct details = 3;
+    }
     string type = 1;
     PolicyConfig policy = 2;
     repeated Role roles = 4;
     string  filter = 5;
+    repeated StaticResource static_resources = 6;
   }
   repeated ResourceConfig resources = 6;
   repeated string allowed_account_types = 7;
@@ -1551,6 +1557,8 @@ message Policy {
       AppealOptions options = 3;
       PolicyConfig policy = 4;
       string account_type = 5;
+      // An empty value uses the parent appeal's requestor.
+      string created_by = 6;
     }
     repeated AdditionalAppeal appeals = 2;
 
