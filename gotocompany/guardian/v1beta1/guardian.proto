@@ -1559,6 +1559,8 @@ message Policy {
       string account_type = 5;
       // An empty value uses the parent appeal's requestor.
       string created_by = 6;
+      // Skip creating a new appeal when a matching permanent dependency grant is still active.
+      bool reuse_active_grant = 7;
     }
     repeated AdditionalAppeal appeals = 2;
 
